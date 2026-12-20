@@ -1,0 +1,73 @@
+{
+  "uid": "ebpf-processes",
+  "title": "eBPF — события процессов Linux",
+  "schemaVersion": 41,
+  "tags": ["eBPF", "lab-3"],
+  "refresh": "5s",
+  "time": {"from": "now-5m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "События в секунду",
+      "description": "Скорость роста счётчиков за последние 30 секунд.",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "unit": "ops"}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(ebpf_sched_forks_total[30s])",
+          "legendFormat": "fork",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(ebpf_sched_execs_total[30s])",
+          "legendFormat": "exec",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Fork всего",
+      "description": "Число созданных задач ядра, включая потоки, с момента запуска трассировки.",
+      "gridPos": {"x": 0, "y": 12, "w": 8, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "none", "decimals": 0}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "none"},
+      "targets": [{"refId": "A", "expr": "ebpf_sched_forks_total", "instant": true, "range": false}]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Exec всего",
+      "description": "Число успешных запусков программ с момента запуска трассировки.",
+      "gridPos": {"x": 8, "y": 12, "w": 8, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "none", "decimals": 0}, "overrides": []},
+      "options": {"graphMode": "none", "colorMode": "none"},
+      "targets": [{"refId": "A", "expr": "ebpf_sched_execs_total", "instant": true, "range": false}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Экспортёр eBPF",
+      "gridPos": {"x": 16, "y": 12, "w": 8, "h": 5},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
+          ]
+        },
+        "overrides": []
+      },
+      "options": {"graphMode": "none", "colorMode": "value"},
+      "targets": [{"refId": "A", "expr": "up{job=\"ebpf-host\"}", "instant": true, "range": false}]
+    }
+  ]
+}
